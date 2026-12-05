@@ -13,133 +13,105 @@ import {
     ListItemButton,
     ListItemIcon,
     ListItemText,
-    Toolbar
+    Toolbar,
+    Tooltip,
+    Typography,
+    useMediaQuery,
+    useTheme,
 } from '@mui/material';
-
 import MenuIcon from '@mui/icons-material/Menu';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
+import RateReviewIcon from '@mui/icons-material/RateReview';
+import ReportProblemIcon from '@mui/icons-material/ReportProblem';
 import LogoutIcon from '@mui/icons-material/Logout';
+import StorefrontIcon from '@mui/icons-material/Storefront';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { clearSession, getUser } from '../util/auth';
+import { BRAND_DARK, BRAND_GOLD } from '../util/productFormat';
+import { LOGIN_PATH } from './Admin/RequireAuth';
 
-import { useNavigate } from 'react-router-dom';
-import EditSquareIcon from '@mui/icons-material/EditSquare';
-import EditOffIcon from '@mui/icons-material/EditOff';
-
-const drawerWidth = 240;
-
-const navItems = [
-    { label: 'Home', path: '/home' },
-    { label: 'Shop', path: '/shop' },
-    { label: 'About', path: '/about' },
-    { label: 'Contact', path: '/contact' },
-];
+const drawerWidth = 250;
 
 const adminMenuItems = [
-    {
-        label: 'Dashboard',
-        path: '/admin/dashboard',
-        icon: <DashboardIcon />,
-    },
-    {
-        label: 'Products',
-        path: '/admin/products',
-        icon: <ShoppingCartIcon />,
-    },
-    {
-        label: 'Reviews',
-        path: '/admin/reviews',
-        icon: <EditSquareIcon />,
-    },
-    {
-        label: 'Complains',
-        path: '/admin/complains',
-        icon: <EditOffIcon />,
-    },
+    { label: 'Dashboard', path: '/admin/dashboard', icon: <DashboardIcon /> },
+    { label: 'Products', path: '/admin/products', icon: <ShoppingCartIcon /> },
+    { label: 'Reviews', path: '/admin/reviews', icon: <RateReviewIcon /> },
+    { label: 'Complains', path: '/admin/complains', icon: <ReportProblemIcon /> },
 ];
 
 const AdminMainLayout = ({ children }) => {
     const navigate = useNavigate();
+    const location = useLocation();
+    const theme = useTheme();
+    const isDesktop = useMediaQuery(theme.breakpoints.up('md'));
+    const [desktopOpen, setDesktopOpen] = useState(true);
+    const [mobileOpen, setMobileOpen] = useState(false);
+    const user = getUser();
 
-    const [drawerOpen, setDrawerOpen] = useState(true);
+    const drawerOpen = isDesktop ? desktopOpen : mobileOpen;
+    const currentPage = adminMenuItems.find((item) => location.pathname.startsWith(item.path));
 
     const handleDrawerToggle = () => {
-        setDrawerOpen((previous) => !previous);
+        if (isDesktop) setDesktopOpen((prev) => !prev);
+        else setMobileOpen((prev) => !prev);
     };
 
     const handleNavigation = (path) => {
         navigate(path);
+        if (!isDesktop) setMobileOpen(false);
     };
 
     const handleLogout = () => {
-        navigate('/home');
+        clearSession();
+        navigate(LOGIN_PATH, { replace: true });
     };
 
     const drawerContent = (
-        <Box
-            sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                height: '100%',
-                backgroundColor: '#fcf8f8',
-            }}
-        >
-            {/* Logo */}
-            <Toolbar
-                sx={{
-                    display: 'flex',
-                    justifyContent: 'center',
-                }}
-            >
-                <Avatar
-                    alt="Logo"
-                    src="/images/logo.png"
-                    sx={{
-                        width: 80,
-                        height: 80,
-                        my: 3,
-                    }}
-                />
-            </Toolbar>
+        <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', backgroundColor: BRAND_DARK, color: '#fff' }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 3 }}>
+                <Avatar alt="RJ" src="/images/logo.png" sx={{ width: 72, height: 72, mb: 1 }} />
+                <Typography variant="subtitle1" fontWeight="bold" sx={{ color: BRAND_GOLD, letterSpacing: 2 }}>
+                    RJ ADMIN
+                </Typography>
+            </Box>
 
-            <Divider />
+            <Divider sx={{ borderColor: 'rgba(255,255,255,0.12)' }} />
 
-            {/* Admin Menu */}
-            <List sx={{ mt: 2 }}>
-                {adminMenuItems.map((item) => (
-                    <ListItem
-                        key={item.label}
-                        disablePadding
-                    >
-                        <ListItemButton
-                            onClick={() =>
-                                handleNavigation(item.path)
-                            }
-                        >
-                            <ListItemIcon>
-                                {item.icon}
-                            </ListItemIcon>
-
-                            <ListItemText
-                                primary={item.label}
-                            />
-                        </ListItemButton>
-                    </ListItem>
-                ))}
+            <List sx={{ mt: 1, px: 1 }}>
+                {adminMenuItems.map((item) => {
+                    const active = location.pathname.startsWith(item.path);
+                    return (
+                        <ListItem key={item.label} disablePadding sx={{ mb: 0.5 }}>
+                            <ListItemButton
+                                selected={active}
+                                onClick={() => handleNavigation(item.path)}
+                                sx={{
+                                    borderRadius: 2,
+                                    color: active ? BRAND_DARK : 'rgba(255,255,255,0.85)',
+                                    '&.Mui-selected, &.Mui-selected:hover': { backgroundColor: BRAND_GOLD },
+                                    '&:hover': { backgroundColor: 'rgba(187,143,8,0.18)' },
+                                }}
+                            >
+                                <ListItemIcon sx={{ color: 'inherit', minWidth: 40 }}>{item.icon}</ListItemIcon>
+                                <ListItemText primary={item.label} slotProps={{ primary: { fontWeight: active ? 'bold' : 500 } }} />
+                            </ListItemButton>
+                        </ListItem>
+                    );
+                })}
             </List>
 
-            {/* kogOut */}
             <Box sx={{ mt: 'auto' }}>
-                <Divider />
-
-                <List>
+                <Divider sx={{ borderColor: 'rgba(255,255,255,0.12)' }} />
+                {user?.email && (
+                    <Typography variant="caption" sx={{ display: 'block', px: 3, pt: 2, color: 'rgba(255,255,255,0.6)', wordBreak: 'break-all' }}>
+                        Signed in as {user.email}
+                    </Typography>
+                )}
+                <List sx={{ px: 1 }}>
                     <ListItem disablePadding>
-                        <ListItemButton
-                            onClick={handleLogout}
-                        >
-                            <ListItemIcon>
-                                <LogoutIcon />
-                            </ListItemIcon>
-
+                        <ListItemButton onClick={handleLogout} sx={{ borderRadius: 2, color: 'rgba(255,255,255,0.85)' }}>
+                            <ListItemIcon sx={{ color: 'inherit', minWidth: 40 }}><LogoutIcon /></ListItemIcon>
                             <ListItemText primary="Logout" />
                         </ListItemButton>
                     </ListItem>
@@ -148,123 +120,81 @@ const AdminMainLayout = ({ children }) => {
         </Box>
     );
 
+    const shift = isDesktop && desktopOpen;
+    const transition = (t) =>
+        t.transitions.create(['width', 'margin'], {
+            easing: t.transitions.easing.sharp,
+            duration: t.transitions.duration.enteringScreen,
+        });
+
     return (
-        <Box
-            sx={{
-                display: 'flex',
-                minHeight: '100vh',
-            }}
-        >
+        <Box sx={{ display: 'flex', minHeight: '100vh', backgroundColor: '#f6f5f2' }}>
             <CssBaseline />
 
-            {/* Top Navigation */}
             <AppBar
                 position="fixed"
+                elevation={0}
                 sx={{
-                    backgroundColor: '#fcf8f8',
-                    color: '#020202',
-
-                    width: drawerOpen
-                        ? `calc(100% - ${drawerWidth}px)`
-                        : '100%',
-
-                    ml: drawerOpen
-                        ? `${drawerWidth}px`
-                        : 0,
-
-                    transition: (theme) =>
-                        theme.transitions.create(
-                            ['width', 'margin'],
-                            {
-                                easing:
-                                    theme.transitions
-                                        .easing.sharp,
-                                duration:
-                                    theme.transitions
-                                        .duration.enteringScreen,
-                            }
-                        ),
+                    backgroundColor: '#fff',
+                    color: BRAND_DARK,
+                    borderBottom: '1px solid',
+                    borderColor: 'divider',
+                    width: shift ? `calc(100% - ${drawerWidth}px)` : '100%',
+                    ml: shift ? `${drawerWidth}px` : 0,
+                    transition,
                 }}
             >
-                <Toolbar 
-                    sx ={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                    }}
-                >
-                    <IconButton
-                        color="inherit"
-                        edge="start"
-                        onClick={handleDrawerToggle}
-                        sx={{ mr: 2 }}
-                    >
+                <Toolbar sx={{ gap: 1 }}>
+                    <IconButton color="inherit" edge="start" onClick={handleDrawerToggle} aria-label="Toggle menu">
                         <MenuIcon />
                     </IconButton>
-
-                    <Box>
-                        {navItems.map((item) => (
-                            <Button
-                                key={item.label}
-                                onClick={() =>
-                                    handleNavigation(item.path)
-                                }
-                                sx={{
-                                    color: '#020202',
-                                    fontWeight: 'bold',
-                                    fontSize: '14px',
-                                }}
-                            >
-                                {item.label}
-                            </Button>
-                        ))}
-                    </Box>
+                    <Typography variant="h6" fontWeight="bold" noWrap sx={{ flexGrow: 1 }}>
+                        {currentPage?.label || 'Admin'}
+                    </Typography>
+                    {isDesktop ? (
+                        <Button
+                            startIcon={<StorefrontIcon />}
+                            onClick={() => navigate('/shop')}
+                            sx={{ color: BRAND_DARK, fontWeight: 'bold', textTransform: 'none' }}
+                        >
+                            View shop
+                        </Button>
+                    ) : (
+                        <Tooltip title="View shop">
+                            <IconButton color="inherit" onClick={() => navigate('/shop')}>
+                                <StorefrontIcon />
+                            </IconButton>
+                        </Tooltip>
+                    )}
                 </Toolbar>
             </AppBar>
 
-            {/* Side Drawer */}
             <Drawer
-                variant="persistent"
+                variant={isDesktop ? 'persistent' : 'temporary'}
                 open={drawerOpen}
+                onClose={() => setMobileOpen(false)}
+                ModalProps={{ keepMounted: true }}
                 sx={{
-                    width: drawerOpen ? drawerWidth : 0,
+                    width: shift ? drawerWidth : 0,
                     flexShrink: 0,
-
-                    '& .MuiDrawer-paper': {
-                        width: drawerWidth,
-                        boxSizing: 'border-box',
-                    },
+                    transition,
+                    '& .MuiDrawer-paper': { width: drawerWidth, boxSizing: 'border-box', border: 'none' },
                 }}
             >
                 {drawerContent}
             </Drawer>
 
-            {/* Main Content */}
             <Box
                 component="main"
                 sx={{
                     flexGrow: 1,
-                    width: drawerOpen
-                        ? `calc(100% - ${drawerWidth}px)`
-                        : '100%',
-
-                    p: 3,
-
-                    transition: (theme) =>
-                        theme.transitions.create(
-                            ['width'],
-                            {
-                                easing:
-                                    theme.transitions
-                                        .easing.sharp,
-                                duration:
-                                    theme.transitions
-                                        .duration.enteringScreen,
-                            }
-                        ),
+                    minWidth: 0,
+                    width: shift ? `calc(100% - ${drawerWidth}px)` : '100%',
+                    p: { xs: 2, sm: 3 },
+                    transition,
                 }}
             >
                 <Toolbar />
-
                 {children}
             </Box>
         </Box>
@@ -272,4 +202,3 @@ const AdminMainLayout = ({ children }) => {
 };
 
 export default AdminMainLayout;
-

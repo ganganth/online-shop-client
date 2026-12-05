@@ -55,7 +55,7 @@ const Shop = () => {
                 </DialogTitle>
 
                 <DialogContent>
-                    <Review />
+                    <Review setShowReview={setShowReview} />
                 </DialogContent>
             </Dialog>
         </MainLayout>

@@ -4,23 +4,34 @@ import Typography from '@mui/material/Typography';
 import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
 import Rating from '@mui/material/Rating';
+import CircularProgress from '@mui/material/CircularProgress';
+import { toast } from 'react-toastify';
+import { useShop } from '../../context/ShopContext';
+import { getErrorMessage } from '../../util/ApiClients';
 
 const Review = ({ setShowReview }) => {
+    const { createReview } = useShop();
     const [rating, setRating] = useState(0);
     const [message, setMessage] = useState('');
+    const [submitting, setSubmitting] = useState(false);
 
-    const handleSubmit = () => {
+    const handleSubmit = async () => {
         if (!rating || !message.trim()) {
             return;
         }
 
-        console.log({
-            rating,
-            message,
-        });
-        setShowReview(false);
-        setRating(0);
-        setMessage('');
+        setSubmitting(true);
+        try {
+            await createReview({ starCount: rating, description: message.trim() });
+            toast.success('Thank you for your review!');
+            setRating(0);
+            setMessage('');
+            setShowReview?.(false);
+        } catch (err) {
+            toast.error(getErrorMessage(err, 'Could not submit your review'));
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     return (
@@ -55,6 +66,8 @@ const Review = ({ setShowReview }) => {
                 fullWidth
                 multiline
                 rows={5}
+                slotProps={{ htmlInput: { maxLength: 255 } }}
+                helperText={`${message.length}/255`}
                 label="Your Review"
                 placeholder="Write your review here..."
                 value={message}
@@ -67,9 +80,10 @@ const Review = ({ setShowReview }) => {
                 size="large"
                 sx={{ mt: 3 }}
                 onClick={handleSubmit}
-                disabled={!rating || !message.trim()}
+                disabled={!rating || !message.trim() || submitting}
+                startIcon={submitting ? <CircularProgress size={16} color="inherit" /> : null}
             >
-                Submit Review
+                {submitting ? 'Submitting...' : 'Submit Review'}
             </Button>
         </Box>
     );

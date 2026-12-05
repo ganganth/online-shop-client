@@ -1,90 +1,24 @@
-import { createContext, useMemo } from 'react';
+import { createContext, useContext, useMemo } from 'react';
 import { useComplain } from './shop/useComplain';
 import { useProduct } from './shop/useProduct';
 import { useReview } from './shop/useReview';
 
-export const ShopContext = createContext({
-    complain: [],
-    fetchComplains: async () => {
-        throw new Error('Shop Context not found');
-    },
-    createComplain: async () => {
-        throw new Error('Shop Context not found');
-    },
+export const ShopContext = createContext(null);
 
-    product: [],
-    fetchProducts: async () => {
-        throw new Error('Shop Context not found');
-    },
-    createProduct: async () => {
-        throw new Error('Shop Context not found');
-    },
-    updateProduct: async () => {
-        throw new Error('Shop Context not found');
-    },
-    deleteProduct: async () => {
-        throw new Error('Shop Context not found');
-    },
-
-    review: [],
-    fetchReviews: async () => {
-        throw new Error('Shop Context not found');
-    },
-    createReview: async () => {
-        throw new Error('Shop Context not found');
-    },
-});
+export const useShop = () => {
+    const context = useContext(ShopContext);
+    if (!context) throw new Error('useShop must be used inside <ShopProvider>');
+    return context;
+};
 
 export const ShopProvider = ({ children }) => {
-    const {
-        complain,
-        fetchComplains,
-        createComplain,
-    } = useComplain();
-
-    const {
-        product,
-        fetchProducts,
-        createProduct,
-        updateProduct,
-        deleteProduct,
-    } = useProduct();
-
-    const {
-        review,
-        fetchReviews,
-        createReview,
-    } = useReview();
+    const complainState = useComplain();
+    const productState = useProduct();
+    const reviewState = useReview();
 
     const value = useMemo(
-        () => ({
-            complain,
-            fetchComplains,
-            createComplain,
-
-            product,
-            fetchProducts,
-            createProduct,
-            updateProduct,
-            deleteProduct,
-
-            review,
-            fetchReviews,
-            createReview,
-        }),
-        [
-            complain,
-            fetchComplains,
-            createComplain,
-            product,
-            fetchProducts,
-            createProduct,
-            updateProduct,
-            deleteProduct,
-            review,
-            fetchReviews,
-            createReview,
-        ]
+        () => ({ ...complainState, ...productState, ...reviewState }),
+        [complainState, productState, reviewState]
     );
 
     return (

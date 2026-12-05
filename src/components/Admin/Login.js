@@ -1,34 +1,52 @@
 import { useState } from 'react';
-import Box from '@mui/material/Box';
-import Card from '@mui/material/Card';
-import CardContent from '@mui/material/CardContent';
-import TextField from '@mui/material/TextField';
-import Button from '@mui/material/Button';
-import Typography from '@mui/material/Typography';
-import InputAdornment from '@mui/material/InputAdornment';
-import IconButton from '@mui/material/IconButton';
-import Checkbox from '@mui/material/Checkbox';
-import FormControlLabel from '@mui/material/FormControlLabel';
+import {
+    Alert,
+    Avatar,
+    Box,
+    Button,
+    Card,
+    CardContent,
+    CircularProgress,
+    IconButton,
+    InputAdornment,
+    TextField,
+    Typography,
+} from '@mui/material';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
-import {useNavigate} from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import apiClient, { getErrorMessage } from '../../util/ApiClients';
+import { isAuthenticated, saveSession } from '../../util/auth';
+import { BRAND_DARK, BRAND_GOLD } from '../../util/productFormat';
 
 const Login = () => {
     const [showPassword, setShowPassword] = useState(false);
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [error, setError] = useState('');
+    const [submitting, setSubmitting] = useState(false);
     const navigate = useNavigate();
+    const location = useLocation();
+    const redirectTo = location.state?.from || '/admin/dashboard';
 
-    const handleSubmit = (event) => {
+    if (isAuthenticated()) {
+        return <Navigate to={redirectTo} replace />;
+    }
+
+    const handleSubmit = async (event) => {
         event.preventDefault();
+        setError('');
+        setSubmitting(true);
 
-        // TODO: Login API
-        console.log({
-            email,
-            password,
-        });
-
-        navigate('/admin/dashboard');
+        try {
+            const { data } = await apiClient.post('api/signinuser', { email: email.trim(), password });
+            saveSession(data.token, data.user);
+            navigate(redirectTo, { replace: true });
+        } catch (err) {
+            setError(getErrorMessage(err, 'Unable to sign in. Please try again.'));
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     return (
@@ -38,71 +56,43 @@ const Login = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                px: { xs: 2, sm: 4 },
-                py: { xs: 3, sm: 4 },
-                backgroundColor: 'grey.100',
+                px: 2,
+                py: 4,
+                background: `linear-gradient(135deg, ${BRAND_DARK} 0%, #2b2414 100%)`,
             }}
         >
-            <Card
-                sx={{
-                    width: '100%',
-                    maxWidth: 500,
-                    borderRadius: { xs: 2, sm: 4 },
-                    boxShadow: 6,
-                }}
-            >
-                <CardContent
-                    sx={{
-                        p: {
-                            xs: 3,
-                            sm: 5,
-                            md: 6,
-                        },
-                    }}
-                >
-                    <Box
-                        component="form"
-                        onSubmit={handleSubmit}
-                        sx={{
-                            width: '100%',
-                        }}
-                    >
-                        <Typography
-                            variant="h4"
-                            fontWeight="bold"
-                            sx={{
-                                mb: 1,
-                                fontSize: {
-                                    xs: '1.8rem',
-                                    sm: '2.125rem',
-                                },
-                            }}
-                        >
-                            Login
-                        </Typography>
+            <Card sx={{ width: '100%', maxWidth: 440, borderRadius: 4, boxShadow: 10 }}>
+                <CardContent sx={{ p: { xs: 3, sm: 5 } }}>
+                    <Box component="form" onSubmit={handleSubmit} noValidate={false}>
+                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 3 }}>
+                            <Avatar alt="RJ" src="/images/logo.png" sx={{ width: 72, height: 72, mb: 2 }} />
+                            <Typography variant="h5" fontWeight="bold">
+                                Admin Login
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                                Sign in to manage the RJ store.
+                            </Typography>
+                        </Box>
 
-                        <Typography
-                            variant="body2"
-                            color="text.secondary"
-                            sx={{ mb: 4 }}
-                        >
-                            Enter your details to access your account.
-                        </Typography>
+                        {error && (
+                            <Alert severity="error" sx={{ mb: 2 }}>
+                                {error}
+                            </Alert>
+                        )}
 
                         <TextField
                             fullWidth
                             label="Email"
                             type="email"
                             value={email}
-                            onChange={(event) =>
-                                setEmail(event.target.value)
-                            }
+                            onChange={(event) => setEmail(event.target.value)}
                             required
+                            autoFocus
                             autoComplete="email"
                             sx={{ mb: 2.5 }}
                         />
 
-                       <TextField
+                        <TextField
                             fullWidth
                             label="Password"
                             type={showPassword ? 'text' : 'password'}
@@ -116,78 +106,38 @@ const Login = () => {
                                         <InputAdornment position="end">
                                             <IconButton
                                                 type="button"
-                                                onClick={() =>
-                                                    setShowPassword((previous) => !previous)
-                                                }
+                                                onClick={() => setShowPassword((previous) => !previous)}
                                                 edge="end"
-                                                aria-label={
-                                                    showPassword
-                                                        ? 'Hide password'
-                                                        : 'Show password'
-                                                }
+                                                aria-label={showPassword ? 'Hide password' : 'Show password'}
                                             >
-                                                {showPassword ? (
-                                                    <VisibilityOff />
-                                                ) : (
-                                                    <Visibility />
-                                                )}
+                                                {showPassword ? <VisibilityOff /> : <Visibility />}
                                             </IconButton>
                                         </InputAdornment>
                                     ),
                                 },
                             }}
-                            sx={{ mb: 1 }}
+                            sx={{ mb: 3 }}
                         />
-
-                        <Box
-                            sx={{
-                                display: 'flex',
-                                justifyContent: 'space-between',
-                                alignItems: {
-                                    xs: 'flex-start',
-                                    sm: 'center',
-                                },
-                                flexDirection: {
-                                    xs: 'column',
-                                    sm: 'row',
-                                },
-                                gap: { xs: 1, sm: 0 },
-                                mb: 3,
-                            }}
-                        >
-                            <FormControlLabel
-                                control={<Checkbox />}
-                                label="Remember me"
-                            />
-
-                            <Button
-                                type="button"
-                                variant="text"
-                                size="small"
-                                sx={{
-                                    textTransform: 'none',
-                                    p: 0,
-                                    minWidth: 'auto',
-                                }}
-                            >
-                                Forgot Password?
-                            </Button>
-                        </Box>
 
                         <Button
                             fullWidth
                             type="submit"
                             variant="contained"
                             size="large"
+                            disabled={submitting}
+                            startIcon={submitting ? <CircularProgress size={18} color="inherit" /> : null}
                             sx={{
                                 py: 1.5,
                                 borderRadius: 2,
                                 textTransform: 'none',
                                 fontSize: '1rem',
                                 fontWeight: 'bold',
+                                backgroundColor: BRAND_GOLD,
+                                color: BRAND_DARK,
+                                '&:hover': { backgroundColor: '#a37c06' },
                             }}
                         >
-                            Login
+                            {submitting ? 'Signing in...' : 'Login'}
                         </Button>
                     </Box>
                 </CardContent>

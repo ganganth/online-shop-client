@@ -1,19 +1,24 @@
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import {getStorage} from 'firebase/storage';
+import { initializeApp } from 'firebase/app';
+import { getStorage } from 'firebase/storage';
 
-
-// Your web app's Firebase configuration
+// Values come from online-shop-client/.env (REACT_APP_FIREBASE_*).
 const firebaseConfig = {
-  // apiKey: "AIzaSyAIjO5avRLQS0xXLlhF32Yi4KiS6wCOqnQ",
-  // authDomain: "hotelmanagement-2553b.firebaseapp.com",
-  // projectId: "hotelmanagement-2553b",
-  // storageBucket: "hotelmanagement-2553b.appspot.com",
-  // messagingSenderId: "907630884325",
-  // appId: "1:907630884325:web:b7a478d5b1026c4a896b0c"
+    apiKey: process.env.REACT_APP_FIREBASE_API_KEY,
+    authDomain: process.env.REACT_APP_FIREBASE_AUTH_DOMAIN,
+    projectId: process.env.REACT_APP_FIREBASE_PROJECT_ID,
+    storageBucket: process.env.REACT_APP_FIREBASE_STORAGE_BUCKET,
+    messagingSenderId: process.env.REACT_APP_FIREBASE_MESSAGING_SENDER_ID,
+    appId: process.env.REACT_APP_FIREBASE_APP_ID,
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
+export const isFirebaseConfigured = Boolean(
+    firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.storageBucket
+);
 
-export const storage = getStorage(app);
+if (!isFirebaseConfigured) {
+    console.warn('Firebase is not configured. Set the REACT_APP_FIREBASE_* variables in .env to enable image uploads.');
+}
+
+const app = isFirebaseConfigured ? initializeApp(firebaseConfig) : null;
+
+export const storage = app ? getStorage(app) : null;
