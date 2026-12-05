@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import emailjs from '@emailjs/browser';
+import apiClient, { getErrorMessage } from '../../util/ApiClients';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
@@ -78,19 +78,12 @@ const ContactDetails = () => {
         setStatus(null);
 
         try {
-            await emailjs.send(
-                process.env.REACT_APP_SERVICE_ID,
-                process.env.REACT_APP_TEMPLATE_ID,
-                {
-                    from_name: formData.name.trim(),
-                    reply_to: formData.email.trim(),
-                    subject: formData.subject.trim(),
-                    message: formData.message.trim(),
-                },
-                {
-                    publicKey: process.env.REACT_APP_PUBLIC_KEY,
-                }
-            );
+            await apiClient.post('api/contact', {
+                name: formData.name.trim(),
+                email: formData.email.trim(),
+                subject: formData.subject.trim(),
+                message: formData.message.trim(),
+            });
 
             setStatus({
                 type: 'success',
@@ -104,7 +97,7 @@ const ContactDetails = () => {
 
             setStatus({
                 type: 'error',
-                message: 'Failed to send your message. Please try again.',
+                message: getErrorMessage(error, 'Failed to send your message. Please try again.'),
             });
         } finally {
             setIsSending(false);
