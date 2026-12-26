@@ -32,7 +32,7 @@ const emptyForm = { name: '', description: '', price: '', quantity: '', isActive
 /**
  * images: [{ key, url, file? }]
  *  - existing images have only `url` (image URL already saved in the DB)
- *  - new images have `file` + a local preview `url`; they are uploaded to Cloudinary on save
+ *  - new images have `file` + a local preview `url`; they are uploaded to the server on save
  */
 const ProductFormDialog = ({ open, product, onClose, onSubmit }) => {
     const theme = useTheme();
@@ -134,7 +134,7 @@ const ProductFormDialog = ({ open, product, onClose, onSubmit }) => {
         let uploadedUrls = [];
 
         try {
-            // 1. Upload new files to Cloudinary.
+            // 1. Upload new files to the server.
             const newFiles = images.filter((img) => img.file).map((img) => img.file);
             uploadedUrls = await uploadImages(newFiles, 'products');
 
