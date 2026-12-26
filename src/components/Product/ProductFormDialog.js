@@ -23,8 +23,7 @@ import {
 import CloseIcon from '@mui/icons-material/Close';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import StarIcon from '@mui/icons-material/Star';
-import useFirestorage, { MAX_IMAGE_SIZE_MB, validateImageFile } from '../../hooks/useFirestorage';
-import { isFirebaseConfigured } from '../../config/firebase';
+import useImageStorage, { MAX_IMAGE_SIZE_MB, validateImageFile } from '../../hooks/useImageStorage';
 import { BRAND_DARK, BRAND_GOLD, getImageUrls } from '../../util/productFormat';
 
 const MAX_IMAGES = 6;
@@ -32,13 +31,13 @@ const emptyForm = { name: '', description: '', price: '', quantity: '', isActive
 
 /**
  * images: [{ key, url, file? }]
- *  - existing images have only `url` (Firebase download URL already saved in the DB)
- *  - new images have `file` + a local preview `url`; they are uploaded to Firebase on save
+ *  - existing images have only `url` (image URL already saved in the DB)
+ *  - new images have `file` + a local preview `url`; they are uploaded to Cloudinary on save
  */
 const ProductFormDialog = ({ open, product, onClose, onSubmit }) => {
     const theme = useTheme();
     const fullScreen = useMediaQuery(theme.breakpoints.down('sm'));
-    const { uploadImages, deleteImages, isUploading, progress } = useFirestorage();
+    const { uploadImages, deleteImages, isUploading, progress } = useImageStorage();
     const fileInputRef = useRef(null);
 
     const [form, setForm] = useState(emptyForm);
@@ -135,7 +134,7 @@ const ProductFormDialog = ({ open, product, onClose, onSubmit }) => {
         let uploadedUrls = [];
 
         try {
-            // 1. Upload new files to Firebase Storage.
+            // 1. Upload new files to Cloudinary.
             const newFiles = images.filter((img) => img.file).map((img) => img.file);
             uploadedUrls = await uploadImages(newFiles, 'products');
 
@@ -153,7 +152,7 @@ const ProductFormDialog = ({ open, product, onClose, onSubmit }) => {
                 imageUrls,
             });
 
-            // 4. Remove images that were taken off the product from Firebase.
+            // 4. Remove images that were taken off the product from storage.
             const removed = getImageUrls(product).filter((url) => !imageUrls.includes(url));
             if (removed.length) deleteImages(removed);
 
@@ -229,7 +228,7 @@ const ProductFormDialog = ({ open, product, onClose, onSubmit }) => {
                                     variant="outlined"
                                     startIcon={<CloudUploadIcon />}
                                     onClick={() => fileInputRef.current?.click()}
-                                    disabled={busy || images.length >= MAX_IMAGES || !isFirebaseConfigured}
+                                    disabled={busy || images.length >= MAX_IMAGES}
                                     sx={{ color: BRAND_GOLD, borderColor: BRAND_GOLD, textTransform: 'none' }}
                                 >
                                     Add images
@@ -237,22 +236,17 @@ const ProductFormDialog = ({ open, product, onClose, onSubmit }) => {
                                 <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={handleFiles} />
                             </Box>
 
-                            {!isFirebaseConfigured && (
-                                <Alert severity="warning" sx={{ mb: 1 }}>
-                                    Image upload is disabled: Firebase settings are missing in .env.
-                                </Alert>
-                            )}
 
                             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>
-                                JPG, PNG, WEBP or GIF up to {MAX_IMAGE_SIZE_MB}MB. Images are stored in Firebase; the first image is the cover.
+                                JPG, PNG, WEBP or GIF up to {MAX_IMAGE_SIZE_MB}MB. The first image is the cover.
                             </Typography>
 
                             {images.length === 0 ? (
                                 <Box
-                                    onClick={() => isFirebaseConfigured && !busy && fileInputRef.current?.click()}
+                                    onClick={() => !busy && fileInputRef.current?.click()}
                                     sx={{
                                         border: '2px dashed', borderColor: 'divider', borderRadius: 2, py: 5,
-                                        textAlign: 'center', color: 'text.secondary', cursor: isFirebaseConfigured ? 'pointer' : 'default',
+                                        textAlign: 'center', color: 'text.secondary', cursor: 'pointer',
                                     }}
                                 >
                                     <CloudUploadIcon sx={{ fontSize: 40, mb: 1 }} />

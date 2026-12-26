@@ -30,7 +30,7 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import { toast } from 'react-toastify';
 import { useShop } from '../../context/ShopContext';
 import { getErrorMessage } from '../../util/ApiClients';
-import useFirestorage from '../../hooks/useFirestorage';
+import useImageStorage from '../../hooks/useImageStorage';
 import { BRAND_DARK, BRAND_GOLD, formatPrice, formatReference, getImageUrls } from '../../util/productFormat';
 import PageHeader from '../Admin/PageHeader';
 import ConfirmDialog from '../Admin/ConfirmDialog';
@@ -38,7 +38,7 @@ import ProductFormDialog from './ProductFormDialog';
 
 const ProductContent = () => {
     const { product: products, productLoading, fetchProducts, createProduct, updateProduct, deleteProduct } = useShop();
-    const { deleteImages } = useFirestorage();
+    const { deleteImages } = useImageStorage();
 
     const [error, setError] = useState('');
     const [search, setSearch] = useState('');
