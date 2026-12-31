@@ -7,6 +7,12 @@ import {useNavigate} from 'react-router-dom';
 
 const galleryImages = [
     {
+        image: '/images/RJ_Home.jpeg',
+        title: 'Captivating creativity',
+        description:
+            ' It is about telling stories, expressing emotions, and creating meaningful experiences through visuals.',
+    },
+    {
         image: '/images/other/2.jpeg',
         title: 'Revitalizing tradition',
         description:
@@ -22,7 +28,7 @@ const galleryImages = [
         image: '/images/other/4.jpeg',
         title: 'Creating jewels of memory',
         description:
-            'celebrates individuality through exquisite details, graceful design, and an enduring sense of luxury.',
+            'Celebrates individuality through exquisite details, graceful design, and an enduring sense of luxury.',
     },
     {
         image: '/images/other/6.jpeg',

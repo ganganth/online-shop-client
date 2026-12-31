@@ -115,7 +115,7 @@ const AboutDetail = () => {
                                     'Embroidery is more than decoration and it is an art of patience, precision, and emotion.',
                             },
                             {
-                                image: '/images/other/7.jpeg',
+                                image: '/images/other/10.jpeg',
                                 title: 'The delicate texture',
                                 description:
                                     'Intricate details are thoughtfully developed to create depth, movement, texture, and character.',

@@ -140,7 +140,9 @@ const ContactDetails = () => {
                                 variant="body1"
                                 sx={{ mb: 4, lineHeight: 1.8, color: '#bb8f08' }}
                             >
-                                Let’s create something memorable… CONTACT US.
+                                Let’s create something memorable…
+                                <br />
+                                CONTACT US.
                             </Typography>
 
                             <Typography variant="h6" fontWeight="bold">
